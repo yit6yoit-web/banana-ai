@@ -1,0 +1,2244 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Banana AI Studio v2.0 — Next-Gen Intelligence Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#09090b',
+            panel: '#111115',
+            card: '#18181f',
+            borderDark: '#272732',
+            banana: {
+              300: '#fef08a',
+              400: '#fde047',
+              500: '#facc15',
+              600: '#eab308',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #272732; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f4e; }
+
+    .glass {
+      background: rgba(17, 17, 21, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .banana-glow {
+      box-shadow: 0 0 36px rgba(250, 204, 21, 0.14);
+    }
+    .banana-btn-glow:hover {
+      box-shadow: 0 0 24px rgba(250, 204, 21, 0.45);
+    }
+
+    /* Typing Dots Animation */
+    .typing-dot {
+      animation: bounceDot 1.4s infinite ease-in-out both;
+    }
+    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    /* AI Markdown Typography */
+    .ai-prose p { margin-bottom: 0.75rem; line-height: 1.68; }
+    .ai-prose p:last-child { margin-bottom: 0; }
+    .ai-prose ul, .ai-prose ol { margin-left: 1.35rem; margin-bottom: 0.8rem; list-style-type: disc; }
+    .ai-prose ol { list-style-type: decimal; }
+    .ai-prose li { margin-bottom: 0.35rem; line-height: 1.6; }
+    .ai-prose strong { color: #fde047; font-weight: 600; }
+    .ai-prose blockquote {
+      border-left: 3px solid #facc15;
+      background: rgba(250, 204, 21, 0.06);
+      padding: 0.6rem 0.9rem;
+      border-radius: 0 0.6rem 0.6rem 0;
+      margin: 0.75rem 0;
+      color: #d4d4d8;
+      font-style: italic;
+    }
+    .ai-prose code:not(pre code) {
+      background: #20202a;
+      color: #fde047;
+      padding: 0.15rem 0.42rem;
+      border-radius: 0.375rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84em;
+    }
+    .ai-prose table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.9rem 0;
+      font-size: 0.85rem;
+      border-radius: 0.6rem;
+      overflow: hidden;
+    }
+    .ai-prose th, .ai-prose td {
+      border: 1px solid #272732;
+      padding: 0.55rem 0.8rem;
+      text-align: left;
+    }
+    .ai-prose th {
+      background: #1c1c25;
+      color: #facc15;
+      font-weight: 700;
+    }
+    .ai-prose tr:nth-child(even) td {
+      background: rgba(255,255,255,0.015);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-banana-500 selection:text-obsidian">
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =====================================================================
+       1. LOGIN / REGISTER VIEW (NO QUICK LOGIN BUTTONS + GOOGLE LOGIN)
+  ====================================================================== -->
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+    <!-- Ambient Background Glows -->
+    <div class="absolute -top-40 -left-40 w-[28rem] h-[28rem] bg-banana-500/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-40 -right-40 w-[28rem] h-[28rem] bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="w-full max-w-md glass border border-borderDark rounded-3xl p-7 sm:p-8 banana-glow relative z-10">
+      <!-- Brand Logo -->
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-banana-400 to-amber-500 flex items-center justify-center text-3xl shadow-xl shadow-banana-500/20 mb-4">
+          🍌
+        </div>
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-banana-500/10 border border-banana-500/30 text-banana-400 text-[10px] font-bold uppercase tracking-wider mb-2">
+          Banana AI Studio v2.0
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-white">Sign in to <span class="text-banana-400">Banana AI</span></h1>
+        <p class="text-xs sm:text-sm text-gray-400 mt-1">Access Banana 4.7, 4.8 Preview, Extended Thinking & 12+ Plugins</p>
+      </div>
+
+      <!-- Continue with Google OAuth Button -->
+      <button
+        type="button"
+        onclick="openGoogleLoginModal()"
+        class="w-full py-3 px-4 rounded-xl bg-white hover:bg-gray-100 text-gray-900 font-semibold text-sm flex items-center justify-center gap-3 shadow-md transition active:scale-[0.99] cursor-pointer"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
+
+      <!-- Divider -->
+      <div class="relative my-5 flex items-center justify-center">
+        <div class="border-t border-borderDark w-full"></div>
+        <span class="bg-panel px-3 text-[11px] uppercase tracking-wider text-gray-500 font-semibold">or with email</span>
+        <div class="border-t border-borderDark w-full"></div>
+      </div>
+
+      <!-- Auth Mode Switcher -->
+      <div class="grid grid-cols-2 bg-obsidian p-1 rounded-xl border border-borderDark mb-5">
+        <button id="tab-login" type="button" onclick="setAuthMode('login')" class="py-2 text-xs sm:text-sm font-semibold rounded-lg bg-card text-banana-400 shadow transition">Log In</button>
+        <button id="tab-signup" type="button" onclick="setAuthMode('signup')" class="py-2 text-xs sm:text-sm font-semibold rounded-lg text-gray-400 hover:text-white transition">Create Account</button>
+      </div>
+
+      <!--Inline Auth Error Banner -->
+      <div id="auth-error-box" class="hidden mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/40 text-red-300 text-xs font-medium flex items-center gap-2">
+        <span>⚠️</span>
+        <span id="auth-error-text">Invalid credentials.</span>
+      </div>
+
+      <!-- Email / Password Form -->
+      <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+        <div id="name-field-wrapper" class="hidden">
+          <label class="block text-xs font-medium text-gray-300 mb-1.5">Display Name</label>
+          <input id="auth-name" type="text" placeholder="Enter your name" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-borderDark text-white text-sm focus:outline-none focus:border-banana-500 transition" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-gray-300 mb-1.5">Email Address</label>
+          <input id="auth-email" type="email" required placeholder="name@domain.com" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-borderDark text-white text-sm focus:outline-none focus:border-banana-500 transition" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-xs font-medium text-gray-300">Password</label>
+            <button type="button" onclick="togglePasswordVisibility()" id="toggle-pw-btn" class="text-[11px] text-gray-400 hover:text-banana-400 transition">Show</button>
+          </div>
+          <input id="auth-password" type="password" required placeholder="Enter your password" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-borderDark text-white text-sm focus:outline-none focus:border-banana-500 transition" />
+        </div>
+
+        <button type="submit" id="auth-submit-btn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-banana-400 to-amber-500 text-obsidian font-extrabold text-sm tracking-wide hover:brightness-105 active:scale-[0.99] transition banana-btn-glow cursor-pointer mt-2">
+          Sign In to Banana AI
+        </button>
+      </form>
+
+      <p class="text-[11px] text-center text-gray-500 mt-5">
+        Protected by Banana Shield Auth • End-to-End Encrypted Sessions
+      </p>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       GOOGLE OAUTH ACCOUNT PICKER MODAL
+  ====================================================================== -->
+  <div id="google-oauth-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="w-full max-w-sm bg-white text-gray-900 rounded-3xl p-6 shadow-2xl relative">
+      <button onclick="closeModal('google-oauth-modal')" class="absolute top-4 right-4 w-8 h-8 rounded-full hover:bg-gray-100 text-gray-500 flex items-center justify-center text-sm font-bold">✕</button>
+
+      <div class="flex flex-col items-center text-center mb-5">
+        <svg class="w-8 h-8 mb-2" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+        </svg>
+        <h3 class="text-lg font-bold text-gray-900">Sign in with Google</h3>
+        <p class="text-xs text-gray-500 mt-0.5">to continue to <strong>Banana AI Studio</strong></p>
+      </div>
+
+      <form onsubmit="handleGoogleSignInSubmit(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 mb-1">Google Email Address</label>
+          <input
+            id="google-email-input"
+            type="email"
+            required
+            placeholder="yourname@gmail.com"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-gray-900 text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 mb-1">Full Name (Optional)</label>
+          <input
+            id="google-name-input"
+            type="text"
+            placeholder="Google Profile Name"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-gray-900 text-sm focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20"
+          />
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow transition cursor-pointer">
+          Continue with Google Account
+        </button>
+      </form>
+
+      <p class="text-[11px] text-gray-400 text-center mt-4">
+        Google will share your email address and profile name with Banana AI.
+      </p>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       2. MAIN WORKSPACE VIEW (SIDEBAR + CHAT + TOOLBAR)
+  ====================================================================== -->
+  <div id="app-screen" class="hidden h-screen flex overflow-hidden">
+
+    <!-- MOBILE SIDEBAR BACKDROP -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-black/65 z-30 hidden lg:hidden"></div>
+
+    <!-- LEFT SIDEBAR -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-panel border-r border-borderDark flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
+      <!-- Brand Header -->
+      <div class="p-4 border-b border-borderDark flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-banana-400 to-amber-500 flex items-center justify-center text-lg shadow">🍌</div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-extrabold text-base tracking-tight text-white">Banana <span class="text-banana-400">AI</span></span>
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-banana-500/15 text-banana-400 font-bold">2.0</span>
+            </div>
+            <span class="block text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Neural Studio</span>
+          </div>
+        </div>
+        <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg text-gray-400 hover:text-white hover:bg-card">✕</button>
+      </div>
+
+      <!-- Primary Sidebar Actions -->
+      <div class="p-3 space-y-2">
+        <button onclick="createNewChat()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-banana-400 to-amber-500 hover:brightness-105 text-obsidian font-extrabold text-sm flex items-center justify-center gap-2 transition shadow-md shadow-banana-500/15">
+          <span>+</span> New Conversation
+        </button>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="openModal('plugins-modal')" class="py-2 px-3 rounded-xl bg-card hover:bg-borderDark border border-borderDark text-xs font-semibold text-gray-200 flex items-center justify-center gap-1.5 transition">
+            <span>🧩</span> Plugins
+            <span id="sidebar-plugin-count" class="px-1.5 py-0.5 text-[10px] rounded-full bg-banana-500/20 text-banana-400 font-bold">2</span>
+          </button>
+          <button onclick="openModal('plans-modal')" class="py-2 px-3 rounded-xl bg-card hover:bg-borderDark border border-borderDark text-xs font-semibold text-gray-200 flex items-center justify-center gap-1.5 transition">
+            <span>💎</span> Plans
+          </button>
+        </div>
+
+        <button onclick="exportCurrentChatMarkdown()" class="w-full py-1.5 px-3 rounded-xl bg-obsidian hover:bg-card border border-borderDark/70 text-[11px] font-medium text-gray-400 hover:text-gray-200 flex items-center justify-center gap-1.5 transition">
+          <span>📥</span> Export Chat (.md)
+        </button>
+      </div>
+
+      <!-- Chat History List -->
+      <div class="px-3 pt-2 pb-1 flex items-center justify-between">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Session History</span>
+        <span id="chat-count-label" class="text-[10px] text-gray-500 font-mono">1</span>
+      </div>
+      <div id="chat-history-list" class="flex-1 overflow-y-auto px-3 space-y-1">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- User Account Footer -->
+      <div class="p-3 border-t border-borderDark bg-obsidian/60">
+        <div class="p-3 rounded-2xl bg-card border border-borderDark">
+          <div class="flex items-center gap-2.5 min-w-0 mb-2">
+            <div id="user-avatar" class="w-9 h-9 rounded-xl bg-banana-500/20 border border-banana-500/40 flex items-center justify-center text-banana-400 font-bold text-sm shrink-0">
+              Y
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1">
+                <div id="user-display-name" class="text-xs font-bold text-white truncate">User</div>
+                <span id="user-auth-provider-badge" class="text-[9px] px-1.5 py-0.2 rounded bg-gray-800 text-gray-400">Email</span>
+              </div>
+              <div id="user-email-label" class="text-[11px] text-gray-400 truncate">user@example.com</div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2 border-t border-borderDark/70">
+            <span id="sidebar-plan-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-gray-800 text-gray-300">Free Plan</span>
+            <button onclick="logout()" class="text-xs font-semibold text-red-400 hover:text-red-300 flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-red-500/10 transition">
+              <span>🚪</span> Logout
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE AREA -->
+    <main class="flex-1 flex flex-col min-w-0 bg-obsidian relative">
+
+      <!-- TOP HEADER BAR (MODEL SELECTOR + REASONING LEVEL + CREDITS/VIP) -->
+      <header class="min-h-[4rem] border-b border-borderDark glass px-3 sm:px-5 py-2 flex items-center justify-between gap-2 flex-wrap z-20 shrink-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <!-- Mobile Sidebar Trigger -->
+          <button onclick="toggleSidebar()" class="lg:hidden p-2.5 rounded-xl bg-card border border-borderDark text-gray-300 hover:text-white">
+            ☰
+          </button>
+
+          <!-- AI MODEL SELECTOR ("AI Types" - 8 Models) -->
+          <div class="relative">
+            <button id="model-dropdown-btn" onclick="toggleDropdown('model-dropdown-menu')" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-card hover:bg-borderDark/80 border border-borderDark transition text-left">
+              <span id="selected-model-icon" class="text-base">🧠</span>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span id="selected-model-name" class="text-xs sm:text-sm font-bold text-white">Banana 4.7</span>
+                  <span id="selected-model-cost" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-banana-500/15 text-banana-400 font-bold">2 cr</span>
+                </div>
+              </div>
+              <span class="text-gray-400 text-[10px] ml-0.5">▼</span>
+            </button>
+
+            <!-- Model Dropdown Menu -->
+            <div id="model-dropdown-menu" class="hidden absolute left-0 mt-2 w-80 sm:w-[26rem] max-h-[75vh] overflow-y-auto rounded-2xl bg-panel border border-borderDark shadow-2xl p-2 z-50">
+              <div class="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-400 flex items-center justify-between border-b border-borderDark/60 mb-1">
+                <span>Select Banana AI Model (8 Engines)</span>
+                <span class="text-banana-400 font-mono">v4.5 – v4.8</span>
+              </div>
+              <div id="model-options-container" class="space-y-1">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- CLAUDE-STYLE REASONING / EFFORT LEVEL SELECTOR -->
+          <div class="relative">
+            <button id="reasoning-dropdown-btn" onclick="toggleDropdown('reasoning-dropdown-menu')" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-card hover:bg-borderDark/80 border border-borderDark transition text-left" title="Adjust Reasoning Depth">
+              <span id="selected-reasoning-icon" class="text-sm">⚖️</span>
+              <div class="flex items-center gap-1.5">
+                <span class="hidden sm:inline text-[11px] text-gray-400 font-medium">Effort:</span>
+                <span id="selected-reasoning-name" class="text-xs font-bold text-amber-300">Medium</span>
+              </div>
+              <span class="text-gray-400 text-[10px]">▼</span>
+            </button>
+
+            <!-- Reasoning Effort Dropdown -->
+            <div id="reasoning-dropdown-menu" class="hidden absolute left-0 mt-2 w-72 sm:w-80 rounded-2xl bg-panel border border-borderDark shadow-2xl p-2 z-50">
+              <div class="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-400 flex items-center justify-between border-b border-borderDark/60 mb-1">
+                <span>Thinking & Reasoning Effort</span>
+                <span class="text-amber-400">Claude-Style</span>
+              </div>
+              <div id="reasoning-options-container" class="space-y-1">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Status Controls: Credits & Subscription / VIP Pill -->
+        <div class="flex items-center gap-2">
+          <button onclick="openModal('plans-modal')" title="Manage Credits & Plans" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-card hover:border-banana-500/50 border border-borderDark transition">
+            <span class="text-banana-400 text-sm">⚡</span>
+            <span id="header-credits-display" class="text-xs sm:text-sm font-mono font-bold text-white">50</span>
+            <span class="hidden md:inline text-xs text-gray-400">credits</span>
+          </button>
+
+          <button onclick="openModal('plans-modal')" id="header-plan-btn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-banana-500/20 to-amber-500/20 border border-banana-500/40 hover:border-banana-400 text-banana-400 text-xs sm:text-sm font-bold transition">
+            <span id="header-plan-icon">✨</span>
+            <span id="header-plan-text">Upgrade</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- CHAT MESSAGES STREAM -->
+      <div id="chat-messages" class="flex-1 overflow-y-auto px-4 sm:px-6 py-6 space-y-6 scroll-smooth">
+        <!-- Welcome Empty State or Messages injected here -->
+      </div>
+
+      <!-- BOTTOM INPUT DOCK -->
+      <div class="p-3 sm:p-4 border-t border-borderDark glass shrink-0">
+        <div class="max-w-4xl mx-auto">
+          <!-- Active Plugins Bar -->
+          <div class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
+            <div id="active-plugins-bar" class="flex items-center gap-1.5 flex-wrap">
+              <!-- Active plugin badges rendered here -->
+            </div>
+            <button onclick="openModal('plugins-modal')" class="text-xs text-banana-400 hover:text-banana-300 font-semibold flex items-center gap-1 px-2.5 py-1 rounded-lg bg-banana-500/10 hover:bg-banana-500/20 border border-banana-500/25 transition">
+              <span>🧩</span> Plugin Store (12)
+            </button>
+          </div>
+
+          <!-- Prompt Input Box -->
+          <div class="relative flex items-end gap-2 bg-card border border-borderDark focus-within:border-banana-500/70 rounded-2xl p-2 shadow-lg transition">
+            <textarea
+              id="chat-input"
+              rows="1"
+              placeholder="Ask Banana AI anything... (Shift+Enter for new line)"
+              onkeydown="handleInputKeydown(event)"
+              oninput="autoResizeTextarea(this)"
+              class="w-full bg-transparent text-white placeholder-gray-500 text-sm px-3 py-2.5 max-h-40 resize-none focus:outline-none"
+            ></textarea>
+
+            <button
+              id="send-btn"
+              onclick="sendMessage()"
+              class="p-3 rounded-xl bg-gradient-to-r from-banana-400 to-amber-500 text-obsidian font-bold hover:brightness-105 active:scale-95 disabled:opacity-40 disabled:pointer-events-none transition shrink-0 shadow-md shadow-banana-500/20"
+              title="Send Message"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between text-[11px] text-gray-500 mt-2 px-1 flex-wrap gap-1">
+            <span id="input-footer-hint">Tip: Switch Effort to High or Max for collapsible Extended Thinking traces.</span>
+            <span id="input-cost-indicator" class="font-mono text-gray-400">Est. Cost: 2 credits</span>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       3. SUBSCRIPTIONS & CREDITS MODAL
+  ====================================================================== -->
+  <div id="plans-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
+    <div class="w-full max-w-6xl bg-panel border border-borderDark rounded-3xl p-6 sm:p-8 shadow-2xl my-auto relative">
+      <button onclick="closeModal('plans-modal')" class="absolute top-5 right-5 w-9 h-9 rounded-xl bg-card hover:bg-borderDark text-gray-400 hover:text-white flex items-center justify-center transition">✕</button>
+
+      <!-- Header -->
+      <div class="text-center max-w-2xl mx-auto mb-7">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-banana-500/15 border border-banana-500/30 text-banana-400 text-xs font-bold mb-3">
+          🍌 Banana AI Memberships & Credits
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Unlock Full Neural Power</h2>
+        <p class="text-xs sm:text-sm text-gray-400 mt-1.5">Choose a subscription tier or top up instant Banana Credits anytime.</p>
+      </div>
+
+      <!-- VIP Banner (Shown for yit6yoit@gmail.com) -->
+      <div id="vip-plans-banner" class="hidden mb-6 p-4 rounded-2xl bg-gradient-to-r from-banana-500/20 via-amber-500/15 to-emerald-500/15 border border-banana-400/50 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="text-3xl">👑</span>
+          <div>
+            <div class="text-sm font-extrabold text-banana-400">VIP FOUNDER LIFETIME PASS ACTIVE (yit6yoit@gmail.com)</div>
+            <div class="text-xs text-gray-200">Every subscription tier (Pro, Ultra, Max Team), all 8 Banana AI models, Max Reasoning, and all 12 Plugins are 100% FREE forever!</div>
+          </div>
+        </div>
+        <span class="px-3.5 py-1.5 rounded-xl bg-banana-400 text-obsidian font-extrabold text-xs shrink-0">$0.00 / FREE FOREVER</span>
+      </div>
+
+      <!-- 4 Subscription Tiers -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <!-- FREE TIER -->
+        <div class="rounded-2xl bg-card border border-borderDark p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-bold text-gray-300">Starter</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-gray-800 text-gray-400 font-semibold">Free</span>
+            </div>
+            <div class="flex items-baseline gap-1 my-2.5">
+              <span class="text-3xl font-extrabold text-white">$0</span>
+              <span class="text-xs text-gray-400">/ mo</span>
+            </div>
+            <p class="text-xs text-gray-400 mb-4">Essential daily AI chat and lightweight reasoning.</p>
+            <ul class="space-y-2 text-xs text-gray-300 mb-5">
+              <li class="flex items-center gap-2"><span class="text-banana-400">✓</span> 50 Starter Credits</li>
+              <li class="flex items-center gap-2"><span class="text-banana-400">✓</span> Banana 4.5 Flash & Nano R1</li>
+              <li class="flex items-center gap-2"><span class="text-banana-400">✓</span> Low & Medium Reasoning</li>
+              <li class="flex items-center gap-2 text-gray-500"><span>✕</span> Banana 4.7 / 4.8 Models</li>
+            </ul>
+          </div>
+          <button id="btn-plan-free" onclick="selectPlan('free')" class="w-full py-2.5 rounded-xl bg-obsidian border border-borderDark text-gray-300 font-bold text-xs hover:border-gray-500 transition">
+            Starter Plan
+          </button>
+        </div>
+
+        <!-- PRO TIER -->
+        <div class="rounded-2xl bg-card border-2 border-banana-500/70 p-5 flex flex-col justify-between relative banana-glow">
+          <div class="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-banana-500 text-obsidian text-[10px] font-extrabold uppercase tracking-wider">
+            Popular
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-bold text-banana-400">Banana Pro</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-banana-500/20 text-banana-400 font-bold">Pro</span>
+            </div>
+            <div class="flex items-baseline gap-1 my-2.5">
+              <span id="price-pro" class="text-3xl font-extrabold text-white">$19</span>
+              <span class="text-xs text-gray-400">/ mo</span>
+            </div>
+            <p class="text-xs text-gray-400 mb-4">Full Banana 4.7 suite, coding engines & High reasoning.</p>
+            <ul class="space-y-2 text-xs text-gray-200 mb-5">
+              <li class="flex items-center gap-2"><span class="text-banana-400">✓</span> <strong>1,200 Credits</strong> / month</li>
+              <li class="flex items-center gap-2"><span class="text-banana-400">✓</span> <strong>Banana 4.7 & 4.7 Pro</strong></li>
+              <li class="flex items-center gap-2"><span class="text-banana-400">✓</span> Code Architect & Vision</li>
+              <li class="flex items-center gap-2"><span class="text-banana-400">✓</span> High Effort & All 12 Plugins</li>
+            </ul>
+          </div>
+          <button id="btn-plan-pro" onclick="selectPlan('pro')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-banana-400 to-amber-500 text-obsidian font-extrabold text-xs hover:brightness-105 transition">
+            Upgrade to Pro
+          </button>
+        </div>
+
+        <!-- ULTRA TIER -->
+        <div class="rounded-2xl bg-card border border-amber-500/40 p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-bold text-amber-400">Banana Ultra</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">Ultra</span>
+            </div>
+            <div class="flex items-baseline gap-1 my-2.5">
+              <span id="price-ultra" class="text-3xl font-extrabold text-white">$49</span>
+              <span class="text-xs text-gray-400">/ mo</span>
+            </div>
+            <p class="text-xs text-gray-400 mb-4">Extended Max Thinking & Banana 4.8 Preview access.</p>
+            <ul class="space-y-2 text-xs text-gray-200 mb-5">
+              <li class="flex items-center gap-2"><span class="text-amber-400">✓</span> <strong>5,000 Credits</strong> / month</li>
+              <li class="flex items-center gap-2"><span class="text-amber-400">✓</span> <strong>Banana 4.7 Ultra & 4.8</strong></li>
+              <li class="flex items-center gap-2"><span class="text-amber-400">✓</span> <strong>Max Extended Thinking</strong></li>
+              <li class="flex items-center gap-2"><span class="text-amber-400">✓</span> Unlimited Simultaneous Plugins</li>
+            </ul>
+          </div>
+          <button id="btn-plan-ultra" onclick="selectPlan('ultra')" class="w-full py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-300 font-extrabold text-xs transition">
+            Upgrade to Ultra
+          </button>
+        </div>
+
+        <!-- MAX TEAM / ENTERPRISE TIER -->
+        <div class="rounded-2xl bg-card border border-purple-500/40 p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-bold text-purple-300">Max Studio</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 font-bold">Max</span>
+            </div>
+            <div class="flex items-baseline gap-1 my-2.5">
+              <span id="price-max" class="text-3xl font-extrabold text-white">$99</span>
+              <span class="text-xs text-gray-400">/ mo</span>
+            </div>
+            <p class="text-xs text-gray-400 mb-4">Heavy studio workloads, massive credit pool & priority.</p>
+            <ul class="space-y-2 text-xs text-gray-200 mb-5">
+              <li class="flex items-center gap-2"><span class="text-purple-400">✓</span> <strong>15,000 Credits</strong> / month</li>
+              <li class="flex items-center gap-2"><span class="text-purple-400">✓</span> All 8 Models + Early Betas</li>
+              <li class="flex items-center gap-2"><span class="text-purple-400">✓</span> Max Extended Thinking</li>
+              <li class="flex items-center gap-2"><span class="text-purple-400">✓</span> Priority Compute Lane</li>
+            </ul>
+          </div>
+          <button id="btn-plan-max" onclick="selectPlan('max')" class="w-full py-2.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/50 text-purple-200 font-extrabold text-xs transition">
+            Upgrade to Max
+          </button>
+        </div>
+      </div>
+
+      <!-- Instant Credit Top-Up Packs -->
+      <div class="pt-5 border-t border-borderDark">
+        <div class="mb-3">
+          <h3 class="text-sm font-bold text-white">⚡ Instant Credit Top-Up Packs</h3>
+          <p class="text-xs text-gray-400">Add non-expiring credits directly to your wallet.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <button onclick="buyCredits(100, '$5.00')" class="p-3.5 rounded-2xl bg-card hover:border-banana-500/60 border border-borderDark flex items-center justify-between transition text-left">
+            <div>
+              <div class="text-sm font-extrabold text-white">+100 Credits</div>
+              <div class="text-[11px] text-gray-400">Starter Boost</div>
+            </div>
+            <span id="topup-100-price" class="px-2.5 py-1 rounded-xl bg-banana-500/15 text-banana-400 font-mono font-bold text-xs">$5.00</span>
+          </button>
+
+          <button onclick="buyCredits(500, '$19.00')" class="p-3.5 rounded-2xl bg-card hover:border-banana-500/60 border border-borderDark flex items-center justify-between transition text-left">
+            <div>
+              <div class="text-sm font-extrabold text-white">+500 Credits</div>
+              <div class="text-[11px] text-gray-400">Creator Pack</div>
+            </div>
+            <span id="topup-500-price" class="px-2.5 py-1 rounded-xl bg-banana-500/15 text-banana-400 font-mono font-bold text-xs">$19.00</span>
+          </button>
+
+          <button onclick="buyCredits(2500, '$69.00')" class="p-3.5 rounded-2xl bg-card hover:border-banana-500/60 border border-borderDark flex items-center justify-between transition text-left">
+            <div>
+              <div class="text-sm font-extrabold text-white">+2,500 Credits</div>
+              <div class="text-[11px] text-gray-400">Studio Pack</div>
+            </div>
+            <span id="topup-2500-price" class="px-2.5 py-1 rounded-xl bg-banana-500/15 text-banana-400 font-mono font-bold text-xs">$69.00</span>
+          </button>
+
+          <button onclick="buyCredits(10000, '$199.00')" class="p-3.5 rounded-2xl bg-card hover:border-banana-500/60 border border-borderDark flex items-center justify-between transition text-left">
+            <div>
+              <div class="text-sm font-extrabold text-white">+10,000 Credits</div>
+              <div class="text-[11px] text-gray-400">Enterprise Vault</div>
+            </div>
+            <span id="topup-10000-price" class="px-2.5 py-1 rounded-xl bg-banana-500/15 text-banana-400 font-mono font-bold text-xs">$199.00</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       4. EXPANDED PLUGIN STORE MODAL (12 PLUGINS + CATEGORIES + SEARCH)
+  ====================================================================== -->
+  <div id="plugins-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
+    <div class="w-full max-w-5xl bg-panel border border-borderDark rounded-3xl p-6 sm:p-8 shadow-2xl my-auto relative max-h-[90vh] flex flex-col">
+      <button onclick="closeModal('plugins-modal')" class="absolute top-5 right-5 w-9 h-9 rounded-xl bg-card hover:bg-borderDark text-gray-400 hover:text-white flex items-center justify-center transition">✕</button>
+
+      <!-- Store Header -->
+      <div class="mb-5 shrink-0">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="px-3 py-1 rounded-full bg-banana-500/15 border border-banana-500/30 text-banana-400 text-xs font-bold">🧩 Banana Plugin Store v2.0</span>
+          <span id="plugin-store-active-counter" class="text-xs text-gray-400 font-mono">2 active</span>
+        </div>
+        <h2 class="text-2xl font-extrabold text-white">Intelligence Modules & Extensions</h2>
+        <p class="text-xs sm:text-sm text-gray-400 mt-1">Equip specialized toolkits. Active plugins dynamically rewire Banana AI's system reasoning and output capabilities.</p>
+
+        <!-- Search & Category Filter Row -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mt-4">
+          <div id="plugin-category-tabs" class="flex items-center gap-1.5 overflow-x-auto pb-1">
+            <!-- Category buttons injected here -->
+          </div>
+          <input
+            id="plugin-search-input"
+            type="text"
+            placeholder="Search 12 plugins..."
+            oninput="renderPluginStore()"
+            class="px-3.5 py-2 rounded-xl bg-obsidian border border-borderDark text-xs text-white placeholder-gray-500 focus:outline-none focus:border-banana-500 w-full sm:w-56"
+          />
+        </div>
+      </div>
+
+      <!-- Scrollable Plugin Cards Grid -->
+      <div id="plugin-store-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 overflow-y-auto pr-1">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION LOGIC & GEMINI AI ENGINE
+  ====================================================================== -->
+  <script>
+    // =========================================================================
+    // VIP CREDENTIALS & SYSTEM CONSTANTS
+    // =========================================================================
+    const VIP_EMAIL = "yit6yoit@gmail.com";
+    const VIP_PASSWORD = "aa@120000";
+
+    // 8 BANANA AI MODELS ("AI Types")
+    const AI_MODELS = [
+      {
+        id: "banana-4.5-flash",
+        name: "Banana 4.5 Flash",
+        badge: "Fast",
+        icon: "⚡",
+        cost: 1,
+        minTier: "free",
+        description: "Sub-second response speed for daily questions, summaries, and quick drafting.",
+        personaPrompt: "You are Banana 4.5 Flash, a rapid-response, crisp, and intelligent AI model in Banana AI Studio."
+      },
+      {
+        id: "banana-nano-r1",
+        name: "Banana Nano R1",
+        badge: "Compact IQ",
+        icon: "🔬",
+        cost: 1,
+        minTier: "free",
+        description: "Hyper-efficient distilled reasoning model optimized for logic puzzles and concise code.",
+        personaPrompt: "You are Banana Nano R1, a compact yet razor-sharp reasoning model focused on high-efficiency logic and zero fluff."
+      },
+      {
+        id: "banana-4.7",
+        name: "Banana 4.7",
+        badge: "Flagship",
+        icon: "🧠",
+        cost: 2,
+        minTier: "pro",
+        description: "Flagship balanced intelligence for deep problem-solving, planning, and structured analysis.",
+        personaPrompt: "You are Banana 4.7, the flagship intelligence model of Banana AI. Deliver deep, nuanced, well-structured, and remarkably smart answers."
+      },
+      {
+        id: "banana-4.7-pro",
+        name: "Banana 4.7 Pro",
+        badge: "Pro Studio",
+        icon: "💎",
+        cost: 3,
+        minTier: "pro",
+        description: "Enhanced context synthesis for complex software architecture, essays, and multi-file logic.",
+        personaPrompt: "You are Banana 4.7 Pro, an advanced professional-grade intelligence engine specializing in multi-layered technical and creative synthesis."
+      },
+      {
+        id: "banana-code-architect",
+        name: "Banana Code Architect",
+        badge: "Dev Engine",
+        icon: "💻",
+        cost: 3,
+        minTier: "pro",
+        description: "Purpose-built full-stack engineering, game scripting, debugging, and algorithm specialist.",
+        personaPrompt: "You are Banana Code Architect, an elite principal software engineer and game developer AI. Always output complete, clean, runnable, well-commented code."
+      },
+      {
+        id: "banana-vision-canvas",
+        name: "Banana Vision & Canvas",
+        badge: "UI / SVG",
+        icon: "🎨",
+        cost: 3,
+        minTier: "pro",
+        description: "Spatial design, Tailwind UI systems, generative SVG art, and visual layout specialist.",
+        personaPrompt: "You are Banana Vision & Canvas, a master UI/UX designer and generative visual architect. Create stunning interfaces, Tailwind components, and crisp inline SVG diagrams."
+      },
+      {
+        id: "banana-4.7-ultra",
+        name: "Banana 4.7 Ultra",
+        badge: "Max IQ",
+        icon: "🔥",
+        cost: 5,
+        minTier: "ultra",
+        description: "Maximum analytical depth, research-grade rigor, and multi-step critical verification.",
+        personaPrompt: "You are Banana 4.7 Ultra, the supreme analytical powerhouse of Banana AI. Provide exhaustive, master-level reasoning, edge-case coverage, and authoritative accuracy."
+      },
+      {
+        id: "banana-4.8-preview",
+        name: "Banana 4.8 Preview",
+        badge: "Next-Gen",
+        icon: "🚀",
+        cost: 6,
+        minTier: "ultra",
+        description: "Experimental next-generation frontier model with breakthrough multi-domain synthesis.",
+        personaPrompt: "You are Banana 4.8 Preview, Banana AI's experimental frontier model. Demonstrate extraordinary foresight, creative brilliance, and razor-sharp technical mastery."
+      }
+    ];
+
+    // CLAUDE-STYLE REASONING / EFFORT LEVELS
+    const REASONING_LEVELS = [
+      {
+        id: "low",
+        name: "Low",
+        icon: "💨",
+        multiplier: 1.0,
+        minTier: "free",
+        badge: "1.0x",
+        description: "Direct, concise answers with minimal overhead. Ideal for quick lookups.",
+        instruction: "REASONING EFFORT [LOW]: Be concise, direct, and get straight to the answer without lengthy preamble."
+      },
+      {
+        id: "medium",
+        name: "Medium",
+        icon: "⚖️",
+        multiplier: 1.25,
+        minTier: "free",
+        badge: "1.25x",
+        description: "Balanced reasoning depth with clear explanations and structured formatting.",
+        instruction: "REASONING EFFORT [MEDIUM]: Provide a well-balanced, structured response with clear explanations, examples, and organized formatting."
+      },
+      {
+        id: "high",
+        name: "High",
+        icon: "🧠",
+        multiplier: 1.5,
+        minTier: "pro",
+        badge: "1.5x",
+        description: "Deep step-by-step analysis, edge-case verification, and thinking trace.",
+        instruction: "REASONING EFFORT [HIGH]: Think carefully step-by-step before answering. First output your internal reasoning inside <thinking>...</thinking> tags (3-5 concise bullet points analyzing the problem and edge cases), followed by a comprehensive, deeply reasoned final answer."
+      },
+      {
+        id: "max",
+        name: "Max (Extended)",
+        icon: "🌌",
+        multiplier: 2.0,
+        minTier: "ultra",
+        badge: "2.0x",
+        description: "Exhaustive extended thinking trace + multi-angle architectural verification.",
+        instruction: "REASONING EFFORT [MAX EXTENDED THINKING]: Perform deep, exhaustive multi-step reasoning. Begin your response with a thorough <thinking>...</thinking> block breaking down assumptions, alternative approaches, edge cases, and verification steps. Then provide an authoritative, complete, master-class final response."
+      }
+    ];
+
+    // 12 RICH PLUGINS ACROSS CATEGORIES
+    const PLUGIN_CATALOG = [
+      {
+        id: "deep-web-research",
+        name: "Deep Web & Live Research",
+        icon: "🌐",
+        category: "Research & Data",
+        proOnly: false,
+        description: "Synthesizes comprehensive multi-source research briefs with structured key findings and verification.",
+        instruction: "PLUGIN [Deep Web & Live Research]: Act as a thorough research engine. Present structured findings, key facts, historical/current context, and balanced perspectives."
+      },
+      {
+        id: "code-architect",
+        name: "Full-Stack Code Architect",
+        icon: "🏗️",
+        category: "Coding & Dev",
+        proOnly: false,
+        description: "Enforces modular, production-ready code with thorough comments and error handling.",
+        instruction: "PLUGIN [Full-Stack Code Architect]: Write complete, clean, production-grade code with comments, edge-case handling, and clear architecture notes."
+      },
+      {
+        id: "roblox-minecraft-studio",
+        name: "Roblox & Minecraft Mod Studio",
+        icon: "🎮",
+        category: "Gaming & Modding",
+        proOnly: false,
+        description: "Specialized in Roblox Luau scripts, RemoteEvents, Minecraft Java/Fabric modding, and commands.",
+        instruction: "PLUGIN [Roblox & Minecraft Mod Studio]: Act as a senior Roblox Luau & Minecraft Java/datapack developer. Provide ready-to-paste scripts, folder hierarchies, and anti-exploit best practices."
+      },
+      {
+        id: "math-physics-solver",
+        name: "Math, Physics & Symbolic Solver",
+        icon: "📐",
+        category: "Research & Data",
+        proOnly: true,
+        description: "Solves calculus, linear algebra, discrete math, and physics step-by-step with proofs.",
+        instruction: "PLUGIN [Math, Physics & Symbolic Solver]: Show every mathematical step clearly, define variables, verify final results, and highlight formulas."
+      },
+      {
+        id: "banana-image-studio",
+        name: "Banana Image & SVG Studio",
+        icon: "🎨",
+        category: "Creative & Media",
+        proOnly: true,
+        description: "Generates detailed AI image prompts and renders clean inline SVG illustrations & diagrams.",
+        instruction: "PLUGIN [Banana Image & SVG Studio]: When asked to draw, visualize, or design graphics, provide both an ultra-detailed generative prompt and a clean, self-contained inline SVG artwork."
+      },
+      {
+        id: "data-sql-analyst",
+        name: "Data, SQL & Table Analyst",
+        icon: "📊",
+        category: "Research & Data",
+        proOnly: false,
+        description: "Transforms comparisons, metrics, and queries into crisp Markdown tables and optimized SQL.",
+        instruction: "PLUGIN [Data, SQL & Table Analyst]: Format structured comparisons and datasets as clean Markdown tables with executive takeaways and optimized SQL/formulas."
+      },
+      {
+        id: "cybersecurity-auditor",
+        name: "Cybersecurity & Code Auditor",
+        icon: "🛡️",
+        category: "Coding & Dev",
+        proOnly: true,
+        description: "Audits code for OWASP vulnerabilities, auth flaws, XSS/SQLi risks, and hardening fixes.",
+        instruction: "PLUGIN [Cybersecurity & Code Auditor]: Analyze code and architectures for security vulnerabilities, explain risk severity, and provide hardened defensive code."
+      },
+      {
+        id: "ui-tailwind-builder",
+        name: "UI/UX & Tailwind Builder",
+        icon: "✨",
+        category: "Creative & Media",
+        proOnly: true,
+        description: "Crafts modern dark-mode glassmorphism components, responsive layouts, and micro-interactions.",
+        instruction: "PLUGIN [UI/UX & Tailwind Builder]: Design sleek, responsive, accessible UI components using modern Tailwind CSS utility classes and refined typography."
+      },
+      {
+        id: "language-tutor",
+        name: "Polyglot Translator & Tutor",
+        icon: "🗣️",
+        category: "Creative & Media",
+        proOnly: false,
+        description: "Translates naturally across 50+ languages with tone nuances, idioms, and grammar tips.",
+        instruction: "PLUGIN [Polyglot Translator & Tutor]: Provide natural, culturally accurate translations along with literal breakdowns and usage notes."
+      },
+      {
+        id: "youtube-viral-engine",
+        name: "YouTube Script & Hook Engine",
+        icon: "🎬",
+        category: "Creative & Media",
+        proOnly: true,
+        description: "Writes high-retention video hooks, pacing beats, thumbnail concepts, and SEO titles.",
+        instruction: "PLUGIN [YouTube Script & Hook Engine]: Craft high-retention 0-15s hooks, structured storytelling beats, visual B-roll cues, and clickable title/thumbnail ideas."
+      },
+      {
+        id: "api-schema-designer",
+        name: "API & JSON Schema Designer",
+        icon: "🔌",
+        category: "Coding & Dev",
+        proOnly: true,
+        description: "Designs REST/GraphQL endpoints, OpenAPI specs, TypeScript interfaces, and mock payloads.",
+        instruction: "PLUGIN [API & JSON Schema Designer]: Provide clean REST/GraphQL endpoint specifications, strict TypeScript/JSON schemas, status codes, and realistic sample payloads."
+      },
+      {
+        id: "terminal-bash-expert",
+        name: "Terminal, Linux & Docker Expert",
+        icon: "🐧",
+        category: "Coding & Dev",
+        proOnly: false,
+        description: "Builds safe Bash pipelines, Dockerfiles, Git workflows, and server automation scripts.",
+        instruction: "PLUGIN [Terminal, Linux & Docker Expert]: Provide clean, safe CLI commands, Dockerfiles, and shell scripts with clear flag explanations."
+      }
+    ];
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    let state = {
+      user: null, // { email, name, provider: 'email'|'google', isVIP, plan: 'free'|'pro'|'ultra'|'max', credits: number }
+      registeredUsers: {}, // { [email]: { email, password, name } }
+      selectedModelId: "banana-4.5-flash",
+      selectedReasoningId: "medium",
+      installedPlugins: ["deep-web-research", "code-architect"],
+      activePlugins: ["deep-web-research", "code-architect"],
+      pluginCategoryFilter: "All",
+      chats: [], // [{ id, title, messages: [...] }]
+      currentChatId: null,
+      isGenerating: false,
+      authMode: "login"
+    };
+
+    // =========================================================================
+    // INITIALIZATION & PERSISTENCE
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      loadSavedState();
+    });
+
+    function loadSavedState() {
+      try {
+        const saved = localStorage.getItem("banana_ai_v2_state");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed) {
+            state = { ...state, ...parsed, isGenerating: false };
+            if (state.user) {
+              if (state.user.email.toLowerCase() === VIP_EMAIL) {
+                applyVIPPrivileges(state.user);
+              }
+              enterApp();
+              return;
+            }
+          }
+        }
+      } catch (e) {
+        console.warn("Failed to restore session:", e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem("banana_ai_v2_state", JSON.stringify({
+          user: state.user,
+          registeredUsers: state.registeredUsers,
+          selectedModelId: state.selectedModelId,
+          selectedReasoningId: state.selectedReasoningId,
+          installedPlugins: state.installedPlugins,
+          activePlugins: state.activePlugins,
+          chats: state.chats,
+          currentChatId: state.currentChatId
+        }));
+      } catch (e) {
+        console.warn("Failed to save session:", e);
+      }
+    }
+
+    // =========================================================================
+    // AUTHENTICATION (EMAIL/PASSWORD WITH VIP PASSWORD CHECK + GOOGLE LOGIN)
+    // =========================================================================
+    function setAuthMode(mode) {
+      state.authMode = mode;
+      hideAuthError();
+      const loginTab = document.getElementById("tab-login");
+      const signupTab = document.getElementById("tab-signup");
+      const nameWrapper = document.getElementById("name-field-wrapper");
+      const submitBtn = document.getElementById("auth-submit-btn");
+
+      if (mode === "login") {
+        loginTab.className = "py-2 text-xs sm:text-sm font-semibold rounded-lg bg-card text-banana-400 shadow transition";
+        signupTab.className = "py-2 text-xs sm:text-sm font-semibold rounded-lg text-gray-400 hover:text-white transition";
+        nameWrapper.classList.add("hidden");
+        submitBtn.textContent = "Sign In to Banana AI";
+      } else {
+        signupTab.className = "py-2 text-xs sm:text-sm font-semibold rounded-lg bg-card text-banana-400 shadow transition";
+        loginTab.className = "py-2 text-xs sm:text-sm font-semibold rounded-lg text-gray-400 hover:text-white transition";
+        nameWrapper.classList.remove("hidden");
+        submitBtn.textContent = "Create Banana AI Account";
+      }
+    }
+
+    function togglePasswordVisibility() {
+      const pwInput = document.getElementById("auth-password");
+      const btn = document.getElementById("toggle-pw-btn");
+      if (pwInput.type === "password") {
+        pwInput.type = "text";
+        btn.textContent = "Hide";
+      } else {
+        pwInput.type = "password";
+        btn.textContent = "Show";
+      }
+    }
+
+    function showAuthError(msg) {
+      const box = document.getElementById("auth-error-box");
+      document.getElementById("auth-error-text").textContent = msg;
+      box.classList.remove("hidden");
+    }
+
+    function hideAuthError() {
+      document.getElementById("auth-error-box").classList.add("hidden");
+    }
+
+    function applyVIPPrivileges(userObj) {
+      userObj.isVIP = true;
+      userObj.plan = "max";
+      userObj.credits = 999999;
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      hideAuthError();
+
+      const email = document.getElementById("auth-email").value.trim().toLowerCase();
+      const password = document.getElementById("auth-password").value;
+      const nameInput = document.getElementById("auth-name").value.trim();
+
+      if (!email || !password) {
+        showAuthError("Please enter both your email address and password.");
+        return;
+      }
+
+      // STRICT PASSWORD VERIFICATION FOR VIP ACCOUNT yit6yoit@gmail.com
+      if (email === VIP_EMAIL) {
+        if (password !== VIP_PASSWORD) {
+          showAuthError("Incorrect password for VIP Founder account yit6yoit@gmail.com.");
+          return;
+        }
+        const vipUser = {
+          email: VIP_EMAIL,
+          name: nameInput || "VIP Founder",
+          provider: "email",
+          isVIP: true,
+          plan: "max",
+          credits: 999999
+        };
+        completeLogin(vipUser);
+        return;
+      }
+
+      // STANDARD ACCOUNTS
+      if (state.authMode === "signup") {
+        if (password.length < 4) {
+          showAuthError("Password must be at least 4 characters long.");
+          return;
+        }
+        const displayName = nameInput || email.split("@")[0];
+        state.registeredUsers[email] = { email, password, name: displayName };
+        const newUser = {
+          email,
+          name: displayName,
+          provider: "email",
+          isVIP: false,
+          plan: "free",
+          credits: 50
+        };
+        completeLogin(newUser);
+      } else {
+        // Login mode for standard accounts
+        const existing = state.registeredUsers[email];
+        if (existing && existing.password !== password) {
+          showAuthError("Incorrect password for this account.");
+          return;
+        }
+        if (!existing) {
+          // Auto-register first-time standard email login for convenience
+          const displayName = email.split("@")[0];
+          state.registeredUsers[email] = { email, password, name: displayName };
+        }
+        const userRecord = state.registeredUsers[email];
+        const loggedUser = {
+          email,
+          name: userRecord.name,
+          provider: "email",
+          isVIP: false,
+          plan: "free",
+          credits: 50
+        };
+        completeLogin(loggedUser);
+      }
+    }
+
+    // GOOGLE LOGIN FLOW
+    function openGoogleLoginModal() {
+      hideAuthError();
+      document.getElementById("google-email-input").value = "";
+      document.getElementById("google-name-input").value = "";
+      openModal("google-oauth-modal");
+    }
+
+    function handleGoogleSignInSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById("google-email-input").value.trim().toLowerCase();
+      const customName = document.getElementById("google-name-input").value.trim();
+      if (!email) return;
+
+      const isVIP = email === VIP_EMAIL;
+      const googleUser = {
+        email: email,
+        name: customName || (isVIP ? "VIP Founder" : email.split("@")[0]),
+        provider: "google",
+        isVIP: isVIP,
+        plan: isVIP ? "max" : "free",
+        credits: isVIP ? 999999 : 50
+      };
+
+      closeModal("google-oauth-modal");
+      completeLogin(googleUser);
+    }
+
+    function completeLogin(userObj) {
+      state.user = userObj;
+      if (userObj.isVIP) {
+        applyVIPPrivileges(state.user);
+        state.selectedModelId = "banana-4.7";
+        state.selectedReasoningId = "high";
+      } else {
+        state.selectedModelId = "banana-4.5-flash";
+        state.selectedReasoningId = "medium";
+      }
+
+      if (state.chats.length === 0) {
+        createNewChat(false);
+      }
+
+      saveState();
+      enterApp();
+
+      if (userObj.isVIP) {
+        showToast("👑 VIP Founder Authenticated! All Max/Ultra plans & unlimited credits are FREE.", "banana");
+      } else {
+        showToast(`Signed in via ${userObj.provider === "google" ? "Google" : "Email"} as ${userObj.name}`, "info");
+      }
+    }
+
+    function logout() {
+      state.user = null;
+      state.chats = [];
+      state.currentChatId = null;
+      saveState();
+      document.getElementById("app-screen").classList.add("hidden");
+      document.getElementById("auth-screen").classList.remove("hidden");
+      document.getElementById("auth-password").value = "";
+      showToast("Signed out of Banana AI.", "info");
+    }
+
+    function enterApp() {
+      document.getElementById("auth-screen").classList.add("hidden");
+      document.getElementById("app-screen").classList.remove("hidden");
+      if (!state.currentChatId && state.chats.length > 0) {
+        state.currentChatId = state.chats[0].id;
+      } else if (state.chats.length === 0) {
+        createNewChat(false);
+      }
+      renderAll();
+    }
+
+    // =========================================================================
+    // RENDERING WORKSPACE COMPONENTS
+    // =========================================================================
+    function renderAll() {
+      renderUserHeaderAndSidebar();
+      renderModelDropdown();
+      renderReasoningDropdown();
+      renderActivePluginsBar();
+      renderPluginStore();
+      renderPlansModal();
+      renderChatHistory();
+      renderMessages();
+    }
+
+    function canAccessTier(requiredTier) {
+      if (!state.user) return false;
+      if (state.user.isVIP) return true;
+      const rank = { free: 0, pro: 1, ultra: 2, max: 3 };
+      return rank[state.user.plan] >= rank[requiredTier];
+    }
+
+    function getCalculatedMessageCost() {
+      if (state.user?.isVIP) return 0;
+      const model = AI_MODELS.find(m => m.id === state.selectedModelId) || AI_MODELS[0];
+      const effort = REASONING_LEVELS.find(r => r.id === state.selectedReasoningId) || REASONING_LEVELS[1];
+      return Math.max(1, Math.round(model.cost * effort.multiplier));
+    }
+
+    function renderUserHeaderAndSidebar() {
+      const u = state.user;
+      if (!u) return;
+
+      document.getElementById("user-display-name").textContent = u.name;
+      document.getElementById("user-email-label").textContent = u.email;
+      document.getElementById("user-avatar").textContent = u.isVIP ? "👑" : u.name.charAt(0).toUpperCase();
+      document.getElementById("user-auth-provider-badge").textContent = u.provider === "google" ? "Google" : "Email";
+
+      const headerCredits = document.getElementById("header-credits-display");
+      const headerPlanIcon = document.getElementById("header-plan-icon");
+      const headerPlanText = document.getElementById("header-plan-text");
+      const sidebarBadge = document.getElementById("sidebar-plan-badge");
+
+      if (u.isVIP) {
+        headerCredits.textContent = "∞ Unlimited";
+        headerPlanIcon.textContent = "👑";
+        headerPlanText.textContent = "VIP Founder";
+        sidebarBadge.textContent = "👑 VIP Lifetime Free";
+        sidebarBadge.className = "text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-banana-500/20 text-banana-400 border border-banana-500/30";
+      } else {
+        headerCredits.textContent = u.credits.toLocaleString();
+        const planMeta = {
+          free: { icon: "✨", label: "Upgrade", badge: "Starter Free", cls: "bg-gray-800 text-gray-300" },
+          pro: { icon: "💎", label: "Banana Pro", badge: "Banana Pro", cls: "bg-banana-500/20 text-banana-400" },
+          ultra: { icon: "🔥", label: "Banana Ultra", badge: "Banana Ultra", cls: "bg-amber-500/20 text-amber-300" },
+          max: { icon: "🌌", label: "Max Studio", badge: "Max Studio", cls: "bg-purple-500/20 text-purple-300" }
+        }[u.plan] || { icon: "✨", label: "Upgrade", badge: "Starter Free", cls: "bg-gray-800 text-gray-300" };
+
+        headerPlanIcon.textContent = planMeta.icon;
+        headerPlanText.textContent = planMeta.label;
+        sidebarBadge.textContent = planMeta.badge;
+        sidebarBadge.className = `text-[11px] font-bold px-2 py-0.5 rounded-md ${planMeta.cls}`;
+      }
+
+      document.getElementById("sidebar-plugin-count").textContent = state.activePlugins.length;
+      document.getElementById("chat-count-label").textContent = state.chats.length;
+    }
+
+    // MODEL DROPDOWN RENDERING
+    function renderModelDropdown() {
+      const currentModel = AI_MODELS.find(m => m.id === state.selectedModelId) || AI_MODELS[0];
+      const totalCost = getCalculatedMessageCost();
+
+      document.getElementById("selected-model-icon").textContent = currentModel.icon;
+      document.getElementById("selected-model-name").textContent = currentModel.name;
+      document.getElementById("selected-model-cost").textContent = state.user?.isVIP ? "FREE" : `${totalCost} cr`;
+      document.getElementById("input-cost-indicator").textContent = state.user?.isVIP
+        ? "VIP Mode: 0 credits/msg"
+        : `Est. Cost: ${totalCost} credit${totalCost > 1 ? "s" : ""}/msg`;
+
+      const container = document.getElementById("model-options-container");
+      container.innerHTML = AI_MODELS.map(model => {
+        const unlocked = canAccessTier(model.minTier);
+        const isSelected = model.id === state.selectedModelId;
+        const tierLabel = model.minTier.toUpperCase();
+
+        return `
+          <button
+            onclick="selectModel('${model.id}')"
+            class="w-full p-2.5 rounded-xl flex items-start justify-between gap-2.5 text-left transition ${
+              isSelected ? "bg-banana-500/15 border border-banana-500/40" : "hover:bg-card border border-transparent"
+            }"
+          >
+            <div class="flex items-start gap-2.5">
+              <span class="text-lg mt-0.5">${model.icon}</span>
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs font-bold text-white">${model.name}</span>
+                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-gray-800 text-gray-300">${model.badge}</span>
+                  ${!unlocked ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400">🔒 ${tierLabel}</span>` : ""}
+                </div>
+                <p class="text-[11px] text-gray-400 mt-0.5 leading-snug">${model.description}</p>
+              </div>
+            </div>
+            <div class="shrink-0 text-right">
+              <span class="text-[11px] font-mono font-bold ${state.user?.isVIP ? "text-banana-400" : "text-gray-300"}">
+                ${state.user?.isVIP ? "FREE" : `${model.cost} cr`}
+              </span>
+              ${isSelected ? `<div class="text-[10px] text-banana-400 font-bold mt-0.5">Active</div>` : ""}
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectModel(modelId) {
+      const model = AI_MODELS.find(m => m.id === modelId);
+      if (!model) return;
+
+      if (!canAccessTier(model.minTier)) {
+        closeAllDropdowns();
+        showToast(`${model.name} requires a ${model.minTier.toUpperCase()} subscription.`, "warning");
+        openModal("plans-modal");
+        return;
+      }
+
+      state.selectedModelId = modelId;
+      closeAllDropdowns();
+      saveState();
+      renderModelDropdown();
+      showToast(`Switched AI engine to ${model.name}`, "banana");
+    }
+
+    // CLAUDE-STYLE REASONING EFFORT DROPDOWN RENDERING
+    function renderReasoningDropdown() {
+      const currentEffort = REASONING_LEVELS.find(r => r.id === state.selectedReasoningId) || REASONING_LEVELS[1];
+      document.getElementById("selected-reasoning-icon").textContent = currentEffort.icon;
+      document.getElementById("selected-reasoning-name").textContent = currentEffort.name;
+
+      const container = document.getElementById("reasoning-options-container");
+      container.innerHTML = REASONING_LEVELS.map(level => {
+        const unlocked = canAccessTier(level.minTier);
+        const isSelected = level.id === state.selectedReasoningId;
+
+        return `
+          <button
+            onclick="selectReasoningLevel('${level.id}')"
+            class="w-full p-2.5 rounded-xl flex items-start justify-between gap-2.5 text-left transition ${
+              isSelected ? "bg-amber-500/15 border border-amber-500/40" : "hover:bg-card border border-transparent"
+            }"
+          >
+            <div class="flex items-start gap-2">
+              <span class="text-base mt-0.5">${level.icon}</span>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-white">${level.name}</span>
+                  <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-gray-800 text-amber-300">${level.badge}</span>
+                  ${!unlocked ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400">🔒 ${level.minTier.toUpperCase()}</span>` : ""}
+                </div>
+                <p class="text-[11px] text-gray-400 mt-0.5 leading-snug">${level.description}</p>
+              </div>
+            </div>
+            ${isSelected ? `<span class="text-[10px] text-amber-400 font-bold shrink-0">✓</span>` : ""}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectReasoningLevel(levelId) {
+      const level = REASONING_LEVELS.find(r => r.id === levelId);
+      if (!level) return;
+
+      if (!canAccessTier(level.minTier)) {
+        closeAllDropdowns();
+        showToast(`${level.name} Reasoning requires ${level.minTier.toUpperCase()} subscription.`, "warning");
+        openModal("plans-modal");
+        return;
+      }
+
+      state.selectedReasoningId = levelId;
+      closeAllDropdowns();
+      saveState();
+      renderReasoningDropdown();
+      renderModelDropdown(); // updates credit cost estimate
+      showToast(`Reasoning Effort set to ${level.name}`, "banana");
+    }
+
+    function toggleDropdown(menuId) {
+      const target = document.getElementById(menuId);
+      const isHidden = target.classList.contains("hidden");
+      closeAllDropdowns();
+      if (isHidden) target.classList.remove("hidden");
+    }
+
+    function closeAllDropdowns() {
+      document.getElementById("model-dropdown-menu")?.classList.add("hidden");
+      document.getElementById("reasoning-dropdown-menu")?.classList.add("hidden");
+    }
+
+    document.addEventListener("click", (e) => {
+      const modelBtn = document.getElementById("model-dropdown-btn");
+      const modelMenu = document.getElementById("model-dropdown-menu");
+      const reasonBtn = document.getElementById("reasoning-dropdown-btn");
+      const reasonMenu = document.getElementById("reasoning-dropdown-menu");
+
+      if (
+        modelBtn && modelMenu && reasonBtn && reasonMenu &&
+        !modelBtn.contains(e.target) && !modelMenu.contains(e.target) &&
+        !reasonBtn.contains(e.target) && !reasonMenu.contains(e.target)
+      ) {
+        closeAllDropdowns();
+      }
+    });
+
+    // =========================================================================
+    // PLUGIN STORE & ACTIVE PLUGINS
+    // =========================================================================
+    function renderActivePluginsBar() {
+      const bar = document.getElementById("active-plugins-bar");
+      if (state.activePlugins.length === 0) {
+        bar.innerHTML = `<span class="text-xs text-gray-500">No active plugins — open Plugin Store to equip extensions</span>`;
+        return;
+      }
+
+      bar.innerHTML = state.activePlugins.map(pid => {
+        const plugin = PLUGIN_CATALOG.find(p => p.id === pid);
+        if (!plugin) return "";
+        return `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-banana-500/10 border border-banana-500/30 text-banana-300 text-[11px] font-semibold">
+            <span>${plugin.icon}</span>
+            <span>${plugin.name}</span>
+            <button onclick="togglePluginActive('${plugin.id}')" class="hover:text-white ml-0.5" title="Disable plugin">×</button>
+          </span>
+        `;
+      }).join("");
+    }
+
+    function setPluginCategoryFilter(cat) {
+      state.pluginCategoryFilter = cat;
+      renderPluginStore();
+    }
+
+    function renderPluginStore() {
+      const categories = ["All", "Coding & Dev", "Research & Data", "Creative & Media", "Gaming & Modding"];
+      const tabsContainer = document.getElementById("plugin-category-tabs");
+      tabsContainer.innerHTML = categories.map(cat => {
+        const active = state.pluginCategoryFilter === cat;
+        return `
+          <button
+            onclick="setPluginCategoryFilter('${cat}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
+              active ? "bg-banana-500 text-obsidian font-extrabold" : "bg-card text-gray-400 hover:text-white border border-borderDark"
+            }"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join("");
+
+      document.getElementById("plugin-store-active-counter").textContent = `${state.activePlugins.length} active`;
+
+      const query = (document.getElementById("plugin-search-input")?.value || "").trim().toLowerCase();
+      const filteredPlugins = PLUGIN_CATALOG.filter(p => {
+        const matchesCategory = state.pluginCategoryFilter === "All" || p.category === state.pluginCategoryFilter;
+        const matchesQuery = !query || p.name.toLowerCase().includes(query) || p.description.toLowerCase().includes(query);
+        return matchesCategory && matchesQuery;
+      });
+
+      const grid = document.getElementById("plugin-store-grid");
+      if (filteredPlugins.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-sm text-gray-500">No plugins match your search filter.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filteredPlugins.map(plugin => {
+        const isInstalled = state.installedPlugins.includes(plugin.id);
+        const isActive = state.activePlugins.includes(plugin.id);
+        const lockedByPlan = plugin.proOnly && !canAccessTier("pro");
+
+        return `
+          <div class="p-4 rounded-2xl bg-card border ${isActive ? "border-banana-500/50" : "border-borderDark"} flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-10 h-10 rounded-xl bg-obsidian border border-borderDark flex items-center justify-center text-xl shrink-0">
+                    ${plugin.icon}
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <h4 class="text-xs sm:text-sm font-bold text-white">${plugin.name}</h4>
+                      ${plugin.proOnly ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-banana-500/20 text-banana-400">PRO</span>` : `<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-gray-800 text-gray-400">FREE</span>`}
+                    </div>
+                    <span class="text-[11px] text-gray-500">${plugin.category}</span>
+                  </div>
+                </div>
+                ${isActive ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 shrink-0">● On</span>` : ""}
+              </div>
+              <p class="text-xs text-gray-400 mt-2.5 leading-relaxed">${plugin.description}</p>
+            </div>
+
+            <div class="pt-2.5 border-t border-borderDark/70">
+              ${
+                lockedByPlan
+                  ? `<button onclick="closeModal('plugins-modal'); openModal('plans-modal');" class="w-full py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold hover:bg-amber-500/25 transition">🔒 Unlock with Banana Pro</button>`
+                  : isInstalled
+                  ? `
+                    <div class="flex items-center gap-2 w-full">
+                      <button onclick="togglePluginActive('${plugin.id}')" class="flex-1 py-2 rounded-xl ${isActive ? "bg-banana-500 text-obsidian font-extrabold" : "bg-obsidian border border-borderDark text-gray-300 font-bold"} text-xs transition">
+                        ${isActive ? "Active in Chat" : "Enable"}
+                      </button>
+                      <button onclick="uninstallPlugin('${plugin.id}')" class="px-2.5 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-semibold transition" title="Uninstall">
+                        ✕
+                      </button>
+                    </div>
+                  `
+                  : `<button onclick="installPlugin('${plugin.id}')" class="w-full py-2 rounded-xl bg-banana-500/20 hover:bg-banana-500/30 border border-banana-500/40 text-banana-300 text-xs font-bold transition">+ Install Plugin</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function installPlugin(pluginId) {
+      const plugin = PLUGIN_CATALOG.find(p => p.id === pluginId);
+      if (!plugin) return;
+      if (plugin.proOnly && !canAccessTier("pro")) {
+        openModal("plans-modal");
+        return;
+      }
+      if (!state.installedPlugins.includes(pluginId)) {
+        state.installedPlugins.push(pluginId);
+      }
+      if (!state.activePlugins.includes(pluginId)) {
+        if (!state.user?.isVIP && state.user?.plan === "free" && state.activePlugins.length >= 2) {
+          showToast("Installed! Free plan allows 2 active plugins at once (disable one or upgrade).", "warning");
+          saveState();
+          renderAll();
+          return;
+        }
+        state.activePlugins.push(pluginId);
+      }
+      saveState();
+      renderAll();
+      showToast(`Installed & enabled ${plugin.name}!`, "banana");
+    }
+
+    function uninstallPlugin(pluginId) {
+      state.installedPlugins = state.installedPlugins.filter(id => id !== pluginId);
+      state.activePlugins = state.activePlugins.filter(id => id !== pluginId);
+      saveState();
+      renderAll();
+      showToast("Plugin removed.", "info");
+    }
+
+    function togglePluginActive(pluginId) {
+      const plugin = PLUGIN_CATALOG.find(p => p.id === pluginId);
+      if (!plugin) return;
+
+      if (state.activePlugins.includes(pluginId)) {
+        state.activePlugins = state.activePlugins.filter(id => id !== pluginId);
+        showToast(`Disabled ${plugin.name}`, "info");
+      } else {
+        if (!state.user?.isVIP && state.user?.plan === "free" && state.activePlugins.length >= 2) {
+          showToast("Free plan supports up to 2 active plugins. Upgrade to Pro for unlimited!", "warning");
+          return;
+        }
+        state.activePlugins.push(pluginId);
+        showToast(`Activated ${plugin.name}`, "banana");
+      }
+      saveState();
+      renderAll();
+    }
+
+    // =========================================================================
+    // SUBSCRIPTIONS & CREDITS STORE
+    // =========================================================================
+    function renderPlansModal() {
+      const u = state.user;
+      if (!u) return;
+
+      const vipBanner = document.getElementById("vip-plans-banner");
+      const pricePro = document.getElementById("price-pro");
+      const priceUltra = document.getElementById("price-ultra");
+      const priceMax = document.getElementById("price-max");
+      const btnFree = document.getElementById("btn-plan-free");
+      const btnPro = document.getElementById("btn-plan-pro");
+      const btnUltra = document.getElementById("btn-plan-ultra");
+      const btnMax = document.getElementById("btn-plan-max");
+
+      if (u.isVIP) {
+        vipBanner.classList.remove("hidden");
+        pricePro.textContent = "$0";
+        priceUltra.textContent = "$0";
+        priceMax.textContent = "$0";
+        document.getElementById("topup-100-price").textContent = "FREE VIP";
+        document.getElementById("topup-500-price").textContent = "FREE VIP";
+        document.getElementById("topup-2500-price").textContent = "FREE VIP";
+        document.getElementById("topup-10000-price").textContent = "FREE VIP";
+
+        btnFree.textContent = "Included in VIP";
+        btnPro.textContent = "✓ Unlocked Free (VIP)";
+        btnUltra.textContent = "✓ Unlocked Free (VIP)";
+        btnMax.textContent = "✓ Active VIP Max Studio";
+      } else {
+        vipBanner.classList.add("hidden");
+        pricePro.textContent = "$19";
+        priceUltra.textContent = "$49";
+        priceMax.textContent = "$99";
+        document.getElementById("topup-100-price").textContent = "$5.00";
+        document.getElementById("topup-500-price").textContent = "$19.00";
+        document.getElementById("topup-2500-price").textContent = "$69.00";
+        document.getElementById("topup-10000-price").textContent = "$199.00";
+
+        btnFree.textContent = u.plan === "free" ? "Current Plan" : "Switch to Starter";
+        btnPro.textContent = u.plan === "pro" ? "✓ Current Plan (Pro)" : "Upgrade to Pro ($19/mo)";
+        btnUltra.textContent = u.plan === "ultra" ? "✓ Current Plan (Ultra)" : "Upgrade to Ultra ($49/mo)";
+        btnMax.textContent = u.plan === "max" ? "✓ Current Plan (Max)" : "Upgrade to Max ($99/mo)";
+      }
+    }
+
+    function selectPlan(planTier) {
+      const u = state.user;
+      if (!u) return;
+
+      if (u.isVIP) {
+        applyVIPPrivileges(u);
+        showToast("👑 VIP Founder account already has all Pro, Ultra & Max subscriptions FREE forever!", "banana");
+        saveState();
+        renderAll();
+        return;
+      }
+
+      if (u.plan === planTier) {
+        showToast(`You are already subscribed to ${planTier.toUpperCase()}.`, "info");
+        return;
+      }
+
+      u.plan = planTier;
+      if (planTier === "pro") {
+        u.credits += 1200;
+        state.selectedModelId = "banana-4.7";
+        state.selectedReasoningId = "high";
+        showToast("🎉 Upgraded to Banana Pro! +1,200 credits & Banana 4.7 unlocked.", "banana");
+      } else if (planTier === "ultra") {
+        u.credits += 5000;
+        state.selectedModelId = "banana-4.7-ultra";
+        state.selectedReasoningId = "max";
+        showToast("🔥 Upgraded to Banana Ultra! +5,000 credits & Max Extended Thinking unlocked.", "banana");
+      } else if (planTier === "max") {
+        u.credits += 15000;
+        state.selectedModelId = "banana-4.8-preview";
+        state.selectedReasoningId = "max";
+        showToast("🌌 Upgraded to Max Studio! +15,000 credits & Banana 4.8 Preview unlocked.", "banana");
+      } else {
+        state.selectedModelId = "banana-4.5-flash";
+        state.selectedReasoningId = "medium";
+        showToast("Switched to Starter plan.", "info");
+      }
+
+      saveState();
+      renderAll();
+      closeModal("plans-modal");
+    }
+
+    function buyCredits(amount, priceLabel) {
+      const u = state.user;
+      if (!u) return;
+
+      if (u.isVIP) {
+        u.credits = 999999;
+        showToast("👑 VIP Founder credits are already ∞ Unlimited for FREE!", "banana");
+        renderAll();
+        return;
+      }
+
+      u.credits += amount;
+      saveState();
+      renderAll();
+      showToast(`⚡ Added +${amount.toLocaleString()} Banana Credits (${priceLabel})!`, "banana");
+    }
+
+    // =========================================================================
+    // CHAT SESSIONS & MESSAGE RENDERING (WITH COLLAPSIBLE THINKING TRACES)
+    // =========================================================================
+    function createNewChat(shouldRender = true) {
+      const newChat = {
+        id: "chat_" + Date.now(),
+        title: "New Banana Session",
+        messages: []
+      };
+      state.chats.unshift(newChat);
+      state.currentChatId = newChat.id;
+      saveState();
+      if (shouldRender) {
+        renderUserHeaderAndSidebar();
+        renderChatHistory();
+        renderMessages();
+      }
+    }
+
+    function switchChat(chatId) {
+      state.currentChatId = chatId;
+      saveState();
+      renderChatHistory();
+      renderMessages();
+      const sidebar = document.getElementById("sidebar");
+      if (!sidebar.classList.contains("-translate-x-full") && window.innerWidth < 1024) {
+        toggleSidebar();
+      }
+    }
+
+    function deleteChat(e, chatId) {
+      e.stopPropagation();
+      state.chats = state.chats.filter(c => c.id !== chatId);
+      if (state.chats.length === 0) {
+        createNewChat(false);
+      } else if (state.currentChatId === chatId) {
+        state.currentChatId = state.chats[0].id;
+      }
+      saveState();
+      renderUserHeaderAndSidebar();
+      renderChatHistory();
+      renderMessages();
+    }
+
+    function exportCurrentChatMarkdown() {
+      const currentChat = state.chats.find(c => c.id === state.currentChatId);
+      if (!currentChat || currentChat.messages.length === 0) {
+        showToast("No messages in this session to export.", "warning");
+        return;
+      }
+      const mdLines = [`# ${currentChat.title}\n_Exported from Banana AI Studio v2.0_\n`];
+      currentChat.messages.forEach(m => {
+        const speaker = m.role === "user" ? `**${state.user?.name || "User"}**` : `**${m.modelName || "Banana AI"}**`;
+        mdLines.push(`### ${speaker}\n\n${m.content}\n\n---\n`);
+      });
+      const blob = new Blob([mdLines.join("\n")], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${currentChat.title.replace(/[^a-z0-9]/gi, "_").toLowerCase()}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Chat exported as Markdown (.md)!", "banana");
+    }
+
+    function renderChatHistory() {
+      const list = document.getElementById("chat-history-list");
+      list.innerHTML = state.chats.map(chat => {
+        const active = chat.id === state.currentChatId;
+        return `
+          <div
+            onclick="switchChat('${chat.id}')"
+            class="group flex items-center justify-between px-3 py-2.5 rounded-xl cursor-pointer transition ${
+              active ? "bg-card text-banana-400 border border-borderDark" : "text-gray-400 hover:bg-card/60 hover:text-gray-200"
+            }"
+          >
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-xs">💬</span>
+              <span class="text-xs font-medium truncate">${escapeHtml(chat.title)}</span>
+            </div>
+            <button onclick="deleteChat(event, '${chat.id}')" class="opacity-0 group-hover:opacity-100 text-gray-500 hover:text-red-400 text-xs px-1 transition" title="Delete chat">✕</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderMessages() {
+      const container = document.getElementById("chat-messages");
+      const currentChat = state.chats.find(c => c.id === state.currentChatId);
+
+      if (!currentChat || currentChat.messages.length === 0) {
+        const currentModel = AI_MODELS.find(m => m.id === state.selectedModelId) || AI_MODELS[0];
+        const currentEffort = REASONING_LEVELS.find(r => r.id === state.selectedReasoningId) || REASONING_LEVELS[1];
+
+        container.innerHTML = `
+          <div class="max-w-3xl mx-auto pt-6 sm:pt-12 pb-6 text-center">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-banana-400 to-amber-500 flex items-center justify-center text-3xl mx-auto shadow-lg shadow-banana-500/20 mb-4">
+              🍌
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+              Welcome to <span class="text-banana-400">Banana AI</span> Studio
+            </h2>
+            <p class="text-xs sm:text-sm text-gray-400 mt-2 max-w-xl mx-auto">
+              Engine: <strong class="text-white">${currentModel.name}</strong> •
+              Effort: <strong class="text-amber-300">${currentEffort.name}</strong> •
+              Active Plugins: <strong class="text-banana-400">${state.activePlugins.length}</strong>
+            </p>
+
+            <!-- Smart Starter Prompt Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-8 text-left">
+              <button onclick="useStarterPrompt('Design a full-stack REST API and PostgreSQL schema for a real-time multiplayer game leaderboard.')" class="p-4 rounded-2xl bg-card hover:border-banana-500/50 border border-borderDark transition group">
+                <div class="text-xs font-bold text-banana-400 mb-1">🔌 API & Schema Architect</div>
+                <div class="text-xs text-gray-300 group-hover:text-white">Design a REST API & DB schema for a live game leaderboard</div>
+              </button>
+              <button onclick="useStarterPrompt('Create a Roblox Luau server + client script for an inventory and VIP sword shop system.')" class="p-4 rounded-2xl bg-card hover:border-banana-500/50 border border-borderDark transition group">
+                <div class="text-xs font-bold text-banana-400 mb-1">🎮 Roblox & Minecraft Studio</div>
+                <div class="text-xs text-gray-300 group-hover:text-white">Build a Roblox Luau VIP shop & inventory system</div>
+              </button>
+              <button onclick="useStarterPrompt('Analyze the time and space complexity of Dijkstra vs A* pathfinding in a structured comparison table.')" class="p-4 rounded-2xl bg-card hover:border-banana-500/50 border border-borderDark transition group">
+                <div class="text-xs font-bold text-banana-400 mb-1">📊 Deep Research & Tables</div>
+                <div class="text-xs text-gray-300 group-hover:text-white">Compare Dijkstra vs A* pathfinding in a detailed table</div>
+              </button>
+              <button onclick="useStarterPrompt('Draw a sleek futuristic banana-powered reactor core using clean inline SVG artwork.')" class="p-4 rounded-2xl bg-card hover:border-banana-500/50 border border-borderDark transition group">
+                <div class="text-xs font-bold text-banana-400 mb-1">🎨 Banana Vision & SVG</div>
+                <div class="text-xs text-gray-300 group-hover:text-white">Generate an inline SVG schematic of a Banana Reactor</div>
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `<div class="max-w-4xl mx-auto space-y-6">` + currentChat.messages.map((msg, idx) => {
+        if (msg.role === "user") {
+          return `
+            <div class="flex justify-end">
+              <div class="max-w-[85%] sm:max-w-[75%] rounded-2xl rounded-tr-sm bg-gradient-to-r from-banana-400 to-amber-500 text-obsidian px-4 py-3 shadow-md">
+                <div class="text-sm font-semibold whitespace-pre-wrap leading-relaxed">${escapeHtml(msg.content)}</div>
+              </div>
+            </div>
+          `;
+        } else {
+          // Extract <thinking>...</thinking> trace if generated during High/Max reasoning
+          const { thinkingText, cleanAnswer } = extractThinkingBlock(msg.content);
+
+          return `
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-banana-400 to-amber-500 flex items-center justify-center text-sm shrink-0 mt-1 shadow">
+                🍌
+              </div>
+              <div class="flex-1 min-w-0 bg-card border border-borderDark rounded-2xl rounded-tl-sm p-4 sm:p-5">
+                <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-borderDark/70 flex-wrap">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-xs font-extrabold text-banana-400">${escapeHtml(msg.modelName || "Banana AI")}</span>
+                    ${msg.effortName ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">🧠 ${escapeHtml(msg.effortName)} Effort</span>` : ""}
+                    ${msg.pluginsUsed && msg.pluginsUsed.length > 0 ? `<span class="text-[10px] px-2 py-0.5 rounded bg-obsidian text-gray-400 border border-borderDark">🧩 ${msg.pluginsUsed.length} plugin(s)</span>` : ""}
+                  </div>
+                  <button onclick="copyMessageText(this)" data-raw="${escapeAttr(cleanAnswer)}" class="text-[11px] text-gray-400 hover:text-banana-400 transition">Copy</button>
+                </div>
+
+                ${
+                  thinkingText
+                    ? `
+                    <details class="mb-3.5 rounded-xl bg-obsidian/90 border border-amber-500/30 overflow-hidden group">
+                      <summary class="px-3.5 py-2 text-xs font-bold text-amber-300 cursor-pointer select-none flex items-center justify-between hover:bg-amber-500/5 transition">
+                        <span class="flex items-center gap-1.5"><span>🌌</span> Banana Thinking Process (${escapeHtml(msg.effortName || "Extended")})</span>
+                        <span class="text-[10px] text-gray-400 group-open:rotate-180 transition-transform">▼</span>
+                      </summary>
+                      <div class="px-3.5 py-2.5 text-xs text-gray-400 border-t border-borderDark/80 font-mono whitespace-pre-wrap leading-relaxed">
+                        ${escapeHtml(thinkingText)}
+                      </div>
+                    </details>
+                    `
+                    : ""
+                }
+
+                <div class="ai-prose text-sm text-gray-200 overflow-x-auto">
+                  ${formatMarkdown(cleanAnswer)}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      }).join("") + `</div>`;
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function extractThinkingBlock(raw) {
+      const match = raw.match(/<thinking>([\s\S]*?)<\/thinking>/i);
+      if (!match) {
+        return { thinkingText: null, cleanAnswer: raw };
+      }
+      const thinkingText = match[1].trim();
+      const cleanAnswer = raw.replace(/<thinking>[\s\S]*?<\/thinking>/i, "").trim();
+      return { thinkingText, cleanAnswer };
+    }
+
+    function useStarterPrompt(text) {
+      const input = document.getElementById("chat-input");
+      input.value = text;
+      autoResizeTextarea(input);
+      sendMessage();
+    }
+
+    // =========================================================================
+    // SENDING MESSAGES & GEMINI API ENGINE
+    // =========================================================================
+    async function sendMessage() {
+      if (state.isGenerating) return;
+      const input = document.getElementById("chat-input");
+      const promptText = input.value.trim();
+      if (!promptText) return;
+
+      const currentModel = AI_MODELS.find(m => m.id === state.selectedModelId) || AI_MODELS[0];
+      const currentEffort = REASONING_LEVELS.find(r => r.id === state.selectedReasoningId) || REASONING_LEVELS[1];
+      const messageCost = getCalculatedMessageCost();
+
+      // Verify model & effort access
+      if (!canAccessTier(currentModel.minTier)) {
+        showToast(`${currentModel.name} requires a ${currentModel.minTier.toUpperCase()} subscription.`, "warning");
+        openModal("plans-modal");
+        return;
+      }
+      if (!canAccessTier(currentEffort.minTier)) {
+        showToast(`${currentEffort.name} Reasoning requires a ${currentEffort.minTier.toUpperCase()} subscription.`, "warning");
+        openModal("plans-modal");
+        return;
+      }
+
+      // Deduct credits (VIP yit6yoit@gmail.com bypasses credit deductions)
+      if (!state.user.isVIP) {
+        if (state.user.credits < messageCost) {
+          showToast(`Insufficient credits! This request requires ${messageCost} credits.`, "error");
+          openModal("plans-modal");
+          return;
+        }
+        state.user.credits -= messageCost;
+      }
+
+      const currentChat = state.chats.find(c => c.id === state.currentChatId);
+      if (currentChat.messages.length === 0) {
+        currentChat.title = promptText.slice(0, 36) + (promptText.length > 36 ? "..." : "");
+      }
+
+      currentChat.messages.push({
+        role: "user",
+        content: promptText,
+        timestamp: Date.now()
+      });
+
+      input.value = "";
+      input.style.height = "auto";
+      state.isGenerating = true;
+      document.getElementById("send-btn").disabled = true;
+
+      saveState();
+      renderUserHeaderAndSidebar();
+      renderChatHistory();
+      renderMessages();
+      appendTypingIndicator(currentModel.name, currentEffort.name);
+
+      try {
+        const aiReply = await queryBananaGeminiEngine(currentChat.messages, currentModel, currentEffort);
+        removeTypingIndicator();
+
+        const activePluginNames = state.activePlugins
+          .map(pid => PLUGIN_CATALOG.find(p => p.id === pid)?.name)
+          .filter(Boolean);
+
+        currentChat.messages.push({
+          role: "assistant",
+          content: aiReply,
+          modelName: currentModel.name,
+          effortName: currentEffort.name,
+          pluginsUsed: activePluginNames,
+          timestamp: Date.now()
+        });
+      } catch (err) {
+        removeTypingIndicator();
+        if (!state.user.isVIP) {
+          state.user.credits += messageCost;
+          renderUserHeaderAndSidebar();
+        }
+        currentChat.messages.push({
+          role: "assistant",
+          content: `⚠️ **Banana AI Notice:** Could not reach the neural cluster (${err.message}). Your credits were refunded. Please try again.`,
+          modelName: currentModel.name,
+          effortName: currentEffort.name,
+          pluginsUsed: [],
+          timestamp: Date.now()
+        });
+      } finally {
+        state.isGenerating = false;
+        document.getElementById("send-btn").disabled = false;
+        saveState();
+        renderMessages();
+      }
+    }
+
+    async function queryBananaGeminiEngine(chatMessages, currentModel, currentEffort) {
+      const activePluginObjs = state.activePlugins
+        .map(pid => PLUGIN_CATALOG.find(p => p.id === pid))
+        .filter(Boolean);
+
+      const pluginInstructions = activePluginObjs.length > 0
+        ? "\n\nACTIVE PLUGINS EQUIPPED BY USER:\n" + activePluginObjs.map(p => `- ${p.instruction}`).join("\n")
+        : "\n\nNo external plugins are currently active.";
+
+      const systemPrompt = `${currentModel.personaPrompt}
+You are Banana AI Studio v2.0, an ultra-capable, witty, deeply intelligent AI assistant.
+Current User Account: ${state.user.name} (${state.user.isVIP ? "VIP Founder — Unlimited Access" : state.user.plan.toUpperCase()}).
+Selected Engine: ${currentModel.name}.
+${currentEffort.instruction}
+${pluginInstructions}
+Format your final answer cleanly using Markdown (headings, bullet lists, bold text, tables, and fenced code blocks with language identifiers).`;
+
+      const contents = chatMessages.slice(-14).map(m => ({
+        role: m.role === "assistant" ? "model" : "user",
+        parts: [{ text: m.content }]
+      }));
+
+      const apiKey = ""; // Runtime-injected key
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: contents,
+        systemInstruction: {
+          parts: [{ text: systemPrompt }]
+        }
+      };
+
+      const delays = [1000, 2000, 4000];
+      let lastError = null;
+
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const data = await response.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) {
+            throw new Error("Empty response from model");
+          }
+          return text;
+        } catch (err) {
+          lastError = err;
+          if (attempt < delays.length) {
+            await new Promise(res => setTimeout(res, delays[attempt]));
+          }
+        }
+      }
+
+      throw lastError || new Error("Network timeout");
+    }
+
+    function appendTypingIndicator(modelName, effortName) {
+      const container = document.getElementById("chat-messages");
+      const wrapper = container.querySelector(".max-w-4xl") || container;
+      const indicator = document.createElement("div");
+      indicator.id = "typing-indicator";
+      indicator.className = "flex items-start gap-3";
+      indicator.innerHTML = `
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-banana-400 to-amber-500 flex items-center justify-center text-sm shrink-0 mt-1 shadow">🍌</div>
+        <div class="bg-card border border-borderDark rounded-2xl rounded-tl-sm px-4 py-3.5 flex items-center gap-3">
+          <span class="text-xs font-bold text-banana-400">${escapeHtml(modelName)} (${escapeHtml(effortName)} Effort)</span>
+          <div class="flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-banana-400 typing-dot"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-banana-400 typing-dot"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-banana-400 typing-dot"></span>
+          </div>
+        </div>
+      `;
+      wrapper.appendChild(indicator);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function removeTypingIndicator() {
+      const el = document.getElementById("typing-indicator");
+      if (el) el.remove();
+    }
+
+    // =========================================================================
+    // MARKDOWN & CODE BLOCK FORMATTER
+    // =========================================================================
+    function formatMarkdown(rawText) {
+      const codeBlocks = [];
+      let processed = rawText.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
+        const index = codeBlocks.length;
+        const languageLabel = lang || "code";
+        const escapedCode = escapeHtml(code.trimEnd());
+        codeBlocks.push(`
+          <div class="my-3 rounded-xl overflow-hidden border border-borderDark bg-obsidian">
+            <div class="flex items-center justify-between px-3.5 py-1.5 bg-[#191922] border-b border-borderDark text-[11px] text-gray-400 font-mono">
+              <span>${escapeHtml(languageLabel)}</span>
+              <button onclick="copyCodeBlock(this)" class="text-banana-400 hover:underline cursor-pointer">Copy code</button>
+            </div>
+            <pre class="p-3.5 overflow-x-auto text-xs font-mono text-gray-100 leading-relaxed"><code>${escapedCode}</code></pre>
+          </div>
+        `);
+        return `@@CODEBLOCK_${index}@@`;
+      });
+
+      processed = escapeHtml(processed);
+
+      // Tables
+      processed = processed.replace(/((?:\|.*\|\n?)+)/g, (tableMatch) => {
+        const rows = tableMatch.trim().split("\n").filter(r => r.trim().startsWith("|"));
+        if (rows.length < 2) return tableMatch;
+        const headerCells = rows[0].split("|").slice(1, -1).map(c => `<th>${c.trim()}</th>`).join("");
+        const bodyRows = rows.slice(2).map(row => {
+          const cells = row.split("|").slice(1, -1).map(c => `<td>${c.trim()}</td>`).join("");
+          return `<tr>${cells}</tr>`;
+        }).join("");
+        return `<table><thead><tr>${headerCells}</tr></thead><tbody>${bodyRows}</tbody></table>`;
+      });
+
+      // Headings & Blockquotes
+      processed = processed.replace(/^### (.*$)/gm, '<h3 class="text-base font-bold text-white mt-4 mb-1.5">$1</h3>');
+      processed = processed.replace(/^## (.*$)/gm, '<h2 class="text-lg font-extrabold text-banana-400 mt-4 mb-2">$1</h2>');
+      processed = processed.replace(/^# (.*$)/gm, '<h1 class="text-xl font-extrabold text-banana-400 mt-4 mb-2">$1</h1>');
+      processed = processed.replace(/^&gt; (.*$)/gm, '<blockquote>$1</blockquote>');
+
+      // Bold & Inline Code
+      processed = processed.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      processed = processed.replace(/`([^`]+)`/g, '<code>$1</code>');
+
+      // Bullet Lists
+      processed = processed.replace(/^\s*[-*]\s+(.*)$/gm, '<li>$1</li>');
+      processed = processed.replace(/(<li>.*<\/li>\n?)+/g, (match) => `<ul>${match}</ul>`);
+
+      // Paragraphs
+      processed = processed
+        .split(/\n{2,}/)
+        .map(block => {
+          const trimmed = block.trim();
+          if (!trimmed) return "";
+          if (
+            trimmed.startsWith("<h") ||
+            trimmed.startsWith("<ul") ||
+            trimmed.startsWith("<table") ||
+            trimmed.startsWith("<blockquote") ||
+            trimmed.startsWith("@@CODEBLOCK_")
+          ) {
+            return trimmed;
+          }
+          return `<p>${trimmed.replace(/\n/g, "<br>")}</p>`;
+        })
+        .join("");
+
+      codeBlocks.forEach((html, idx) => {
+        processed = processed.replace(`@@CODEBLOCK_${idx}@@`, html);
+      });
+
+      return processed;
+    }
+
+    // =========================================================================
+    // UI HELPERS (MODALS, SIDEBAR, CLIPBOARD, TOASTS)
+    // =========================================================================
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.remove("hidden");
+        el.classList.add("flex");
+      }
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.add("hidden");
+        el.classList.remove("flex");
+      }
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      const backdrop = document.getElementById("sidebar-backdrop");
+      const isClosed = sidebar.classList.contains("-translate-x-full");
+      if (isClosed) {
+        sidebar.classList.remove("-translate-x-full");
+        backdrop.classList.remove("hidden");
+      } else {
+        sidebar.classList.add("-translate-x-full");
+        backdrop.classList.add("hidden");
+      }
+    }
+
+    function handleInputKeydown(e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    }
+
+    function autoResizeTextarea(el) {
+      el.style.height = "auto";
+      el.style.height = Math.min(el.scrollHeight, 160) + "px";
+    }
+
+    function copyTextFallback(text) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+    }
+
+    function copyCodeBlock(btn) {
+      const codeEl = btn.closest("div").nextElementSibling.querySelector("code");
+      if (codeEl) {
+        copyTextFallback(codeEl.textContent);
+        const orig = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => (btn.textContent = orig), 1500);
+      }
+    }
+
+    function copyMessageText(btn) {
+      const raw = btn.getAttribute("data-raw") || "";
+      copyTextFallback(raw);
+      const orig = btn.textContent;
+      btn.textContent = "Copied!";
+      setTimeout(() => (btn.textContent = orig), 1500);
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+
+      const styles = {
+        banana: "bg-panel border-banana-500/60 text-banana-300 shadow-banana-500/10",
+        info: "bg-panel border-borderDark text-gray-200",
+        warning: "bg-panel border-amber-500/60 text-amber-300",
+        error: "bg-panel border-red-500/60 text-red-300"
+      };
+
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-semibold flex items-center gap-2 transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.innerHTML = `<span>${type === "banana" ? "🍌" : type === "error" ? "⚠️" : "✨"}</span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(-6px)";
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/\n/g, "&#10;");
+    }
+  </script>
+</body>
+</html>
